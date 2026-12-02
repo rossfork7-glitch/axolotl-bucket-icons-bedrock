@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Fixed inventory slots showing the wrong axolotl (or the plain bucket) on the new inventory screen. Slots on any open inventory or container screen now read the real item from that screen; the hotbar works as before.
+
 ## 1.0.0
 
 - Axolotl buckets show the axolotl inside: lucy, wild, gold, cyan and blue, each as an adult or a baby.

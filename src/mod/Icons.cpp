@@ -11,6 +11,7 @@
 #include "ll/api/service/TargetedBedrock.h"
 
 #include "mc/client/game/ClientInstance.h"
+#include "mc/client/gui/screens/controllers/ContainerScreenController.h"
 #include "mc/client/gui/controls/renderers/IInventoryItemRendererRenderContext.h"
 #include "mc/client/gui/controls/renderers/InventoryItemRenderOwnerData.h"
 #include "mc/client/gui/controls/renderers/InventoryItemRenderer.h"
@@ -170,27 +171,68 @@ LL_TYPE_INSTANCE_HOOK(
 // ---- hotbar and inventory slots ---------------------------------------------------------------
 
 // Each slot is drawn by an InventoryItemRenderer whose stack is rebuilt from the item id, so it
-// has no axolotl data. Its UI property bag names the collection and slot it shows, which is
-// enough to read the real stack from the local player's inventory.
+// has no axolotl data. Its UI property bag names the collection and slot it shows. On an open
+// inventory or container screen, the screen's controller gives the real stack for that slot;
+// the HUD hotbar has no controller, so its slots are read from the player's inventory.
+std::atomic<ContainerScreenController*> gScreen{nullptr};
+
+LL_TYPE_INSTANCE_HOOK(
+    ScreenTickHook,
+    ll::memory::HookPriority::Normal,
+    ::ContainerScreenController,
+    &::ContainerScreenController::$tick,
+    ::ui::DirtyFlag
+) {
+    gScreen.store(this, std::memory_order_relaxed);
+    return origin();
+}
+
+LL_TYPE_INSTANCE_HOOK(
+    ScreenLeaveHook,
+    ll::memory::HookPriority::Normal,
+    ::ContainerScreenController,
+    &::ContainerScreenController::$onLeave,
+    void
+) {
+    ContainerScreenController* self = this;
+    gScreen.compare_exchange_strong(self, nullptr, std::memory_order_relaxed);
+    origin();
+}
+
+LL_TYPE_INSTANCE_HOOK(
+    ScreenDtorHook,
+    ll::memory::HookPriority::Normal,
+    ::ContainerScreenController,
+    &::ContainerScreenController::$dtor,
+    void
+) {
+    ContainerScreenController* self = this;
+    gScreen.compare_exchange_strong(self, nullptr, std::memory_order_relaxed);
+    origin();
+}
+
 std::optional<Contents> slotContents(PropertyBag const& propertyBag) {
     Json::Value const& bag = propertyBag.mJsonValue;
     if (!bag.isMember("#collection_name") || !bag.isMember("#collection_index")) return std::nullopt;
 
     std::string collection = bag["#collection_name"].asString("");
     int         index      = bag["#collection_index"].asInt(-1);
-    // These index the player's inventory directly; other screens keep the normal icon.
-    if (collection != "hotbar_items" && collection != "inventory_items"
-        && collection != "combined_hotbar_and_inventory_items") {
-        return std::nullopt;
+    if (index < 0) return std::nullopt;
+
+    if (auto* screen = gScreen.load(std::memory_order_relaxed)) {
+        ItemStack const& stack = screen->_getItemStack(collection, index);
+        if (isBucket(stack)) return readContents(stack);
     }
 
+    // The HUD hotbar: its indices are inventory slots.
+    if (collection != "hotbar_items") return std::nullopt;
     auto client = ll::service::getClientInstance();
     if (!client) return std::nullopt;
     auto* player = client->getLocalPlayer();
     if (!player) return std::nullopt;
 
     auto& inventory = player->getInventory();
-    if (index < 0 || index >= inventory.getContainerSize()) return std::nullopt;
+    if (index >= inventory.getContainerSize()) return std::nullopt;
 
     ItemStack const& stack = inventory.getItem(index);
     if (!isBucket(stack)) return std::nullopt; // the slot and the drawn item must agree
@@ -264,6 +306,9 @@ bool install() {
     // Without these the icon still changes wherever the stack carries its own data.
     auto& logger = Mod::getInstance().getSelf().getLogger();
     if (InventoryRenderHook::hook() != 0) logger.warn("Couldn't hook inventory slots; they keep the normal icon");
+    if (ScreenDtorHook::hook() != 0 || ScreenTickHook::hook() != 0 || ScreenLeaveHook::hook() != 0) {
+        logger.warn("Couldn't hook inventory screens; only the hotbar shows the right axolotl");
+    }
     if (HeldItemRenderHook::hook() != 0) logger.warn("Couldn't hook the held item; it may show the wrong axolotl");
 
     hooked = true;
@@ -273,6 +318,10 @@ bool install() {
 void uninstall() {
     if (!hooked) return;
     HeldItemRenderHook::unhook();
+    ScreenLeaveHook::unhook();
+    ScreenTickHook::unhook();
+    ScreenDtorHook::unhook();
+    gScreen.store(nullptr);
     InventoryRenderHook::unhook();
     GetIconInfoHook::unhook();
     AtlasItemCtorHook::unhook();
