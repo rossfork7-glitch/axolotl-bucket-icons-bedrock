@@ -1,0 +1,9 @@
+Axolotl Bucket Icons texture pack
+
+The bucket textures are from Axolotl Bucket Fix by coldlavalamp
+(https://modrinth.com/mod/axolotl-bucket-fix), used under the
+GNU Lesser General Public License v3.0.
+
+This pack is part of AxolotlBucketIcons
+(https://github.com/rossfork7-glitch/axolotl-bucket-icons-bedrock)
+and is distributed under the same licence.

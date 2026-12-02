@@ -1,0 +1,33 @@
+{
+  "resource_pack_name": "axolotl_bucket_icons",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "abi_axolotl_bucket_lucy_baby": {
+      "textures": "textures/items/axolotl_bucket_icons/lucy_baby"
+    },
+    "abi_axolotl_bucket_wild": {
+      "textures": "textures/items/axolotl_bucket_icons/wild"
+    },
+    "abi_axolotl_bucket_wild_baby": {
+      "textures": "textures/items/axolotl_bucket_icons/wild_baby"
+    },
+    "abi_axolotl_bucket_gold": {
+      "textures": "textures/items/axolotl_bucket_icons/gold"
+    },
+    "abi_axolotl_bucket_gold_baby": {
+      "textures": "textures/items/axolotl_bucket_icons/gold_baby"
+    },
+    "abi_axolotl_bucket_cyan": {
+      "textures": "textures/items/axolotl_bucket_icons/cyan"
+    },
+    "abi_axolotl_bucket_cyan_baby": {
+      "textures": "textures/items/axolotl_bucket_icons/cyan_baby"
+    },
+    "abi_axolotl_bucket_blue": {
+      "textures": "textures/items/axolotl_bucket_icons/blue"
+    },
+    "abi_axolotl_bucket_blue_baby": {
+      "textures": "textures/items/axolotl_bucket_icons/blue_baby"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Axolotl Bucket Icons",
+    "description": "Buckets show the axolotl variant and age inside. Needs the Axolotl Bucket Icons mod.\nTextures from Axolotl Bucket Fix by coldlavalamp (LGPL-3.0).",
+    "uuid": "4c3b7a52-9e1d-4f6a-b8c2-7d5e1a9f3b60",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "a81f2d34-6b5c-4e7d-9f80-2c1b3a4d5e6f",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}
