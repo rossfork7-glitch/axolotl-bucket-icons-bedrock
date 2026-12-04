@@ -30,7 +30,7 @@ Without the texture pack the mod does nothing, and buckets keep their normal ico
 - Client only. It works on any server or world, because nothing about the bucket changes, only how it's drawn on your screen.
 - Adult lucy uses the game's own bucket icon, so a resource pack that changes `bucket_axolotl.png` still shows its picture there.
 - Want your own art for one of the buckets? Put a resource pack above this one with a replacement for the matching file in `textures/items/axolotl_bucket_icons/`.
-- Built for LeviLamina 26.60.10 (Minecraft 1.26.60.05).
+- Built for LeviLamina 26.60.13 (Minecraft 1.26.60.05).
 
 ## Building
 
